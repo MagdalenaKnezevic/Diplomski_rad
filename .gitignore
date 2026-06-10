@@ -1,0 +1,17 @@
+# Tajni podaci
+.env
+
+# Virtualno okruženje
+venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Django
+db.sqlite3
+*.log
+
+# Učitane datoteke korisnika (po potrebi)
+media/
+

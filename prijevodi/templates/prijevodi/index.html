@@ -1,0 +1,302 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strojno prevođenje (LLM)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --crna: #0e0b10;
+            --panel: #1a151f;
+            --panel-2: #221b29;
+            --rub: rgba(255, 99, 176, 0.18);
+            --roza: #ff4da6;
+            --roza-svijetla: #ff86c4;
+            --roza-tamna: #c2186a;
+            --tekst: #f3e9f1;
+            --tekst-prigusen: #b59fb0;
+            --grad: linear-gradient(135deg, #ff4da6 0%, #ff7ac4 50%, #c2186a 100%);
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: "Inter", "Segoe UI", Arial, sans-serif;
+            color: var(--tekst);
+            margin: 0;
+            min-height: 100vh;
+            padding: 2.5rem 1rem;
+            background:
+                radial-gradient(900px 500px at 12% -8%, rgba(255, 77, 166, 0.18), transparent 60%),
+                radial-gradient(800px 520px at 105% 8%, rgba(194, 24, 106, 0.20), transparent 55%),
+                var(--crna);
+            background-attachment: fixed;
+        }
+        .omotac { max-width: 1060px; margin: 0 auto; }
+
+        /* Zaglavlje */
+        .zaglavlje { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.4rem; }
+        .logo {
+            width: 52px; height: 52px; border-radius: 16px;
+            background: var(--grad);
+            display: grid; place-items: center;
+            font-size: 1.6rem; font-weight: 700;
+            box-shadow: 0 8px 24px rgba(255, 77, 166, 0.35);
+        }
+        h1 {
+            font-family: "Poppins", sans-serif;
+            font-size: 1.9rem; font-weight: 700; margin: 0; letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #fff 0%, var(--roza-svijetla) 100%);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        p.podnaslov { color: var(--tekst-prigusen); margin: 0 0 1.6rem 3.6rem; font-size: 0.95rem; }
+
+        /* Kartica */
+        form {
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0)), var(--panel);
+            border: 1px solid var(--rub);
+            border-radius: 20px;
+            padding: 1.8rem;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+            backdrop-filter: blur(6px);
+        }
+
+        .red { display: flex; flex-wrap: wrap; gap: 1.1rem; margin-bottom: 1.3rem; }
+        .polje { flex: 1; min-width: 190px; }
+        label {
+            display: block; font-weight: 600; margin-bottom: 0.45rem; font-size: 0.82rem;
+            text-transform: uppercase; letter-spacing: 0.6px; color: var(--roza-svijetla);
+        }
+
+        select, input[type="file"], textarea {
+            width: 100%;
+            padding: 0.7rem 0.85rem;
+            background: var(--panel-2);
+            border: 1px solid rgba(255, 99, 176, 0.22);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: var(--tekst);
+            transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s;
+        }
+        select {
+            appearance: none; -webkit-appearance: none; cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%23ff86c4' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 0.85rem center; padding-right: 2.2rem;
+        }
+        select:focus, textarea:focus, input[type="file"]:focus {
+            outline: none;
+            border-color: var(--roza);
+            box-shadow: 0 0 0 3px rgba(255, 77, 166, 0.22);
+        }
+        select option { background: var(--panel-2); color: var(--tekst); }
+        textarea { resize: vertical; min-height: 230px; line-height: 1.55; }
+        input[type="file"] { cursor: pointer; color: var(--tekst-prigusen); }
+        input[type="file"]::file-selector-button {
+            background: rgba(255, 77, 166, 0.15); color: var(--roza-svijetla);
+            border: 1px solid var(--rub); border-radius: 8px; padding: 0.35rem 0.8rem;
+            margin-right: 0.8rem; cursor: pointer; font-family: inherit; font-weight: 600;
+            transition: background 0.2s;
+        }
+        input[type="file"]::file-selector-button:hover { background: rgba(255, 77, 166, 0.3); }
+
+        /* Red s jezicima + gumb za zamjenu */
+        .jezici-red { display: flex; align-items: flex-end; gap: 0.6rem; flex: 2; min-width: 320px; }
+        .jezici-red .polje { min-width: 120px; }
+        .zamijeni {
+            flex: 0 0 auto; width: 44px; height: 44px; margin-bottom: 1px;
+            border-radius: 12px; cursor: pointer;
+            background: rgba(255, 77, 166, 0.12); color: var(--roza-svijetla);
+            border: 1px solid var(--rub); font-size: 1.1rem;
+            transition: transform 0.25s, background 0.2s;
+        }
+        .zamijeni:hover { background: rgba(255, 77, 166, 0.28); transform: rotate(180deg); }
+
+        /* Stupci unos / prijevod */
+        .stupci { display: flex; flex-wrap: wrap; gap: 1.3rem; }
+        .stupci > div { flex: 1; min-width: 290px; }
+        .glava-okvira { display: flex; justify-content: space-between; align-items: center; }
+
+        .prijevod-okvir {
+            background: linear-gradient(180deg, rgba(255, 77, 166, 0.06), rgba(255, 77, 166, 0.02));
+            border: 1px solid rgba(255, 99, 176, 0.25);
+            border-radius: 12px;
+            padding: 0.95rem;
+            white-space: pre-wrap;
+            min-height: 230px;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+        }
+        .prijevod-okvir:empty::before { content: "Prijevod će se pojaviti ovdje..."; color: var(--tekst-prigusen); }
+
+        .brojac { font-size: 0.78rem; color: var(--tekst-prigusen); margin-top: 0.4rem; text-align: right; }
+        .kopiraj {
+            background: transparent; border: 1px solid var(--rub); color: var(--roza-svijetla);
+            border-radius: 8px; padding: 0.25rem 0.65rem; font-size: 0.78rem; cursor: pointer;
+            font-family: inherit; font-weight: 600; transition: background 0.2s;
+        }
+        .kopiraj:hover { background: rgba(255, 77, 166, 0.18); }
+
+        .napomena { font-size: 0.78rem; color: var(--tekst-prigusen); margin-top: 0.4rem; }
+
+        /* Gumb Prevedi */
+        .akcije { margin-top: 1.6rem; display: flex; align-items: center; gap: 1rem; }
+        .gumb {
+            background: var(--grad);
+            color: #fff; border: none; border-radius: 14px;
+            padding: 0.85rem 2.2rem; font-size: 1.02rem; font-weight: 700; cursor: pointer;
+            font-family: "Poppins", sans-serif; letter-spacing: 0.3px;
+            box-shadow: 0 10px 26px rgba(255, 77, 166, 0.4);
+            transition: transform 0.12s, box-shadow 0.2s, filter 0.2s;
+            display: inline-flex; align-items: center; gap: 0.6rem;
+        }
+        .gumb:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(255, 77, 166, 0.55); }
+        .gumb:active { transform: translateY(0); }
+        .gumb:disabled { filter: grayscale(0.3) brightness(0.85); cursor: progress; transform: none; }
+        .spinner {
+            width: 17px; height: 17px; border: 2.5px solid rgba(255,255,255,0.4);
+            border-top-color: #fff; border-radius: 50%; display: none;
+            animation: vrti 0.7s linear infinite;
+        }
+        @keyframes vrti { to { transform: rotate(360deg); } }
+
+        /* Greška */
+        .greska {
+            background: rgba(255, 77, 109, 0.12);
+            border: 1px solid rgba(255, 77, 109, 0.4);
+            color: #ff9aae;
+            padding: 0.9rem 1.1rem; border-radius: 12px; margin-bottom: 1.3rem;
+        }
+
+        .nogica { text-align: center; color: var(--tekst-prigusen); font-size: 0.8rem; margin-top: 1.6rem; }
+    </style>
+</head>
+<body>
+<div class="omotac">
+    <div class="zaglavlje">
+        <div class="logo">⇄</div>
+        <h1>TranslateApp</h1>
+    </div>
+    <p class="podnaslov">Strojno prevođenje velikih tekstova pomoću velikih jezičnih modela</p>
+
+    {% if greska %}
+        <div class="greska"><strong>Greška:</strong> {{ greska }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" id="forma">
+        {% csrf_token %}
+
+        <div class="red">
+            <div class="polje">
+                <label for="model">Model</label>
+                <select name="model" id="model">
+                    {% for kljuc, naziv in modeli.items %}
+                        <option value="{{ kljuc }}" {% if kljuc == odabrani_model %}selected{% endif %}>{{ naziv }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="jezici-red">
+                <div class="polje">
+                    <label for="izvorni_jezik">Izvorni jezik</label>
+                    <select name="izvorni_jezik" id="izvorni_jezik">
+                        <option value="auto">automatski</option>
+                        {% for jezik in jezici %}
+                            <option value="{{ jezik }}">{{ jezik }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="button" class="zamijeni" id="zamijeni" title="Zamijeni jezike">⇅</button>
+                <div class="polje">
+                    <label for="ciljni_jezik">Ciljni jezik</label>
+                    <select name="ciljni_jezik" id="ciljni_jezik">
+                        {% for jezik in jezici %}
+                            <option value="{{ jezik }}" {% if jezik == ciljni_jezik %}selected{% endif %}>{{ jezik }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="polje">
+                <label for="nacin">Način prevođenja</label>
+                <select name="nacin" id="nacin">
+                    {% for kljuc, naziv in nacini.items %}
+                        <option value="{{ kljuc }}" {% if kljuc == odabrani_nacin %}selected{% endif %}>{{ naziv }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="stupci">
+            <div>
+                <label for="tekst">Tekst za prijevod</label>
+                <textarea name="tekst" id="tekst" placeholder="Zalijepi ili upiši tekst...">{{ izvorni_tekst }}</textarea>
+                <div class="brojac"><span id="broj">0</span> znakova</div>
+                <div class="polje" style="margin-top: 0.5rem;">
+                    <label for="datoteka">...ili učitaj datoteku (.txt)</label>
+                    <input type="file" name="datoteka" id="datoteka" accept=".txt">
+                    <p class="napomena">Ako učitaš datoteku, njezin sadržaj zamjenjuje tekst iz okvira gore.</p>
+                </div>
+            </div>
+            <div>
+                <div class="glava-okvira">
+                    <label for="prijevod">Prijevod</label>
+                    <button type="button" class="kopiraj" id="kopiraj">📋 Kopiraj</button>
+                </div>
+                <div class="prijevod-okvir" id="prijevod">{{ prijevod }}</div>
+                <p class="napomena">Način prevođenja vrijedi za LLM modele (Gemma); NLLB uvijek prevodi rečenicu po rečenicu.</p>
+            </div>
+        </div>
+
+        <div class="akcije">
+            <button type="submit" class="gumb" id="gumb-prevedi">
+                <span class="spinner" id="spinner"></span>
+                <span id="tekst-gumba">Prevedi ⇄</span>
+            </button>
+        </div>
+    </form>
+
+    <p class="nogica">Diplomski rad · Strojno prevođenje primjenom velikih jezičnih modela</p>
+</div>
+
+<script>
+    // Brojač znakova ulaznog teksta
+    const tekstPolje = document.getElementById("tekst");
+    const broj = document.getElementById("broj");
+    function osvjeziBroj() { broj.textContent = tekstPolje.value.length; }
+    tekstPolje.addEventListener("input", osvjeziBroj);
+    osvjeziBroj();
+
+    // Zamjena izvornog i ciljnog jezika
+    document.getElementById("zamijeni").addEventListener("click", function () {
+        const izvor = document.getElementById("izvorni_jezik");
+        const cilj = document.getElementById("ciljni_jezik");
+        // "auto" se ne može prebaciti u ciljni (tamo ne postoji), pa preskačemo taj slučaj
+        if (izvor.value === "auto") return;
+        const privremeno = izvor.value;
+        izvor.value = cilj.value;
+        cilj.value = privremeno;
+    });
+
+    // Kopiranje prijevoda u međuspremnik
+    document.getElementById("kopiraj").addEventListener("click", function () {
+        const tekst = document.getElementById("prijevod").textContent.trim();
+        if (!tekst) return;
+        navigator.clipboard.writeText(tekst).then(() => {
+            this.textContent = "✓ Kopirano";
+            setTimeout(() => { this.textContent = "📋 Kopiraj"; }, 1500);
+        });
+    });
+
+    // Indikator učitavanja pri slanju (prevođenje zna potrajati, osobito NLLB)
+    document.getElementById("forma").addEventListener("submit", function () {
+        document.getElementById("spinner").style.display = "inline-block";
+        document.getElementById("tekst-gumba").textContent = "Prevodim...";
+        document.getElementById("gumb-prevedi").disabled = true;
+    });
+</script>
+</body>
+</html>
