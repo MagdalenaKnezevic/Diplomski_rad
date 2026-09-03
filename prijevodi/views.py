@@ -50,6 +50,8 @@ PONUDENI_JEZICI = [
     "norveški",
     "danski",
     "finski",
+    "svahili", 
+    "zulu",
 ]
 
 

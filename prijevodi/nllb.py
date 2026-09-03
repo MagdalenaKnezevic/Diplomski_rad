@@ -55,6 +55,8 @@ FLORES_KODOVI = {
     "norveški": "nob_Latn",
     "danski": "dan_Latn",
     "finski": "fin_Latn",
+    "svahili": "swh_Latn",
+    "zulu": "zul_Latn",
 }
 
 # Najveći broj tokena koje model generira po jednoj rečenici.

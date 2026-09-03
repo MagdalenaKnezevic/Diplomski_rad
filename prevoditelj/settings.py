@@ -140,9 +140,18 @@ OPENROUTER_API_KEY = os.getenv('OPENROUTER_API_KEY', '')
 # Modeli ponuđeni korisniku za odabir u aplikaciji.
 # Ključ je identifikator modela na OpenRouteru, vrijednost je prikazani naziv.
 TRANSLATION_MODELS = {
-    'google/gemma-4-31b-it:free': 'Google Gemma 4 31B (besplatan, OpenRouter)',
-    'google/gemma-4-26b-a4b-it:free': 'Google Gemma 4 26B A4B (besplatan, OpenRouter)',
-    'nllb-200-distilled-600M': 'Meta NLLB-200 600M (lokalno)',
+    #Open-source modeli
+    'google/gemma-4-31b-it:free': 'Google Gemma 4 31B (besplatan)',
+    'google/gemma-4-26b-a4b-it:free': 'Google Gemma 4 26B A4B (besplatan)',
+    'nllb-200-distilled-600M': 'Meta NLLB-200 600M',
+    # Isti open-source modeli, plaćeni pristup (pouzdaniji, bez ograničenja)
+    'google/gemma-4-31b-it': 'Google Gemma 4 31B (plaćeni pristup)',
+    'google/gemma-4-26b-a4b-it': 'Google Gemma 4 26B A4B (plaćeni pristup)',
+    # Komercijalni modeli preko OpenRoutera (naplaćuju se po pozivu)
+    'openai/gpt-5.5': 'OpenAI GPT-5.5',
+    'openai/gpt-5.6-sol': 'OpenAI GPT-5.6 Sol',
+    'anthropic/claude-opus-4.8': 'Anthropic Claude Opus 4.8',
+    'anthropic/claude-opus-5': 'Anthropic Claude Opus 5',
 }
 
 # Zadani model ako korisnik ništa ne odabere.
